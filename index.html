@@ -1,154 +1,478 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>Item Management</title>
+<title>Item Management System</title>
 </head>
+ 
 <body>
  
-  <h1>Item Management System</h1>
+    <h1>Item Management System</h1>
  
-  Item Name: <input id="itemName" type="text"><br><br>
-  Quantity: <input id="quantity" type="number"><br><br>
-  Price: <input id="itemPrice" type="number"><br><br>
+    <section>
  
-  <button onclick="add()">Add Item</button>
+        <input type="hidden" id="editIndex">
  
-  <p id="message"></p>
+        <div>
+<label>Item Name:</label>
+<input type="text" id="itemName">
+</div>
  
-  <hr>
+        <br>
  
-  <h2>Item Records</h2>
+        <div>
+<label>Quantity:</label>
+<input type="number" id="quantity">
+</div>
  
-  <table border="1" cellpadding="8">
-    <thead>
-      <tr>
-        <th>CTR</th>
-        <th>Item Name</th>
-        <th>Quantity</th>
-        <th>Price</th>
-        <th>Total Price</th>
-        <th>Actions</th>
-      </tr>
-    </thead>
-    <tbody id="itemList"></tbody>
-    <tfoot>
-      <tr>
-        <th colspan="4">Grand Total</th>
-        <th id="grandTotal">0</th>
-        <th></th>
-      </tr>
-    </tfoot>
-  </table>
+        <br>
  
-  <script>
-    let items = [];
-    let ctr = 10001;
+        <div>
+<label>Price:</label>
+<input type="number" id="price">
+</div>
  
-    // Custom helper to check if a string is empty or contains only spaces (replaces .trim())
-    function isBlank(str) {
-      for (let i = 0; i < str.length; i++) {
-        if (str[i] !== " " && str[i] !== "\t" && str[i] !== "\n") {
-          return false;
+        <br>
+ 
+        <button id="submitButton" onclick="saveItem()">
+
+
+            Add Item
+</button>
+ 
+        <button id="cancelButton"
+
+
+                onclick="cancelUpdate()"
+
+
+                style="display: none;">
+
+
+            Cancel Update
+</button>
+ 
+        <div id="message"></div>
+ 
+    </section>
+ 
+    <hr>
+ 
+    <section>
+ 
+        <h2>Item Records</h2>
+ 
+        <table border="1" cellpadding="4" cellspacing="0">
+ 
+            <thead>
+<tr>
+<th>CTR</th>
+<th>Item Name</th>
+<th>Quantity</th>
+<th>Price</th>
+<th>Total Price</th>
+<th>Actions</th>
+</tr>
+</thead>
+ 
+            <tbody id="itemTableBody"></tbody>
+ 
+            <tfoot>
+<tr>
+<td colspan="4" align="center">
+<b>Grand Total</b>
+</td>
+ 
+                    <td align="center">
+<b id="grandTotalCell">0</b>
+</td>
+ 
+                    <td></td>
+</tr>
+</tfoot>
+ 
+        </table>
+ 
+    </section>
+ 
+ 
+    <script>
+ 
+        let items = [];
+ 
+ 
+        function saveItem() {
+ 
+            let name = document.getElementById("itemName").value;
+
+
+            let quantity = parseFloat(
+
+
+                document.getElementById("quantity").value
+
+
+            );
+
+
+            let price = parseFloat(
+
+
+                document.getElementById("price").value
+
+
+            );
+ 
+            if (name === "") {
+
+
+                showMessage("Please enter the item name.");
+
+
+                return;
+
+
+            }
+ 
+            if (isNaN(quantity) || quantity <= 0) {
+
+
+                showMessage("Quantity must be greater than zero.");
+
+
+                return;
+
+
+            }
+ 
+            if (isNaN(price) || price <= 0) {
+
+
+                showMessage("Price must be greater than zero.");
+
+
+                return;
+
+
+            }
+ 
+ 
+            let editIndex =
+
+
+                document.getElementById("editIndex").value;
+ 
+ 
+            if (editIndex !== "") {
+ 
+                items[editIndex] = {
+
+
+                    name: name,
+
+
+                    quantity: quantity,
+
+
+                    price: price,
+
+
+                    totalPrice: quantity * price
+
+
+                };
+ 
+                showMessage(
+
+
+                    "Record " + (parseInt(editIndex) + 10001) + " was updated successfully."
+
+
+                );
+ 
+            } else {
+ 
+                items[items.length] = {
+
+
+                    name: name,
+
+
+                    quantity: quantity,
+
+
+                    price: price,
+
+
+                    totalPrice: quantity * price
+
+
+                };
+ 
+                showMessage(
+
+
+                    "Record " + (items.length + 10000) + " was added successfully."
+
+
+                );
+
+
+            }
+ 
+ 
+            clearInputs();
+
+
+            displayItems();
+ 
         }
-      }
-      return true;
-    }
  
-    function add() {
-      let n = document.getElementById("itemName").value;
-      let q = Number(document.getElementById("quantity").value);
-      let p = Number(document.getElementById("itemPrice").value);
  
-      if (isBlank(n)) {
-        document.getElementById("message").innerText = "Please enter the item name.";
-        return;
-      }
+        function displayItems() {
  
-      if (q <= 0) {
-        document.getElementById("message").innerText = "Quantity must be greater than zero.";
-        return;
-      }
+            let table =
+
+
+                document.getElementById("itemTableBody");
  
-      if (p <= 0) {
-        document.getElementById("message").innerText = "Price must be greater than zero.";
-        return;
-      }
+            table.innerHTML = "";
  
-      items[items.length] = {
-        ctr: ctr++,
-        n: n,
-        q: q,
-        p: p,
-        t: q * p
-      };
+            let grandTotal = 0;
  
-      show();
  
-      document.getElementById("itemName").value = "";
-      document.getElementById("quantity").value = "";
-      document.getElementById("itemPrice").value = "";
+            if (items.length === 0) {
  
-      document.getElementById("message").innerText = "Record added successfully.";
-    }
+                table.innerHTML = `
+<tr>
+<td colspan="6" align="center">
+
+
+                            No item records available.
+</td>
+</tr>
+
+
+                `;
  
-    function show() {
-      let output = "";
-      let grand = 0;
+                document.getElementById("grandTotalCell").textContent = 0;
  
-      for (let i = 0; i < items.length; i++) {
-        output += `
-        <tr>
-          <td>${items[i].ctr}</td>
-          <td>${items[i].n}</td>
-          <td>${items[i].q}</td>
-          <td>${items[i].p}</td>
-          <td>${items[i].t}</td>
-          <td>
-            <button onclick="edit(${i})">Update</button>
-            <button onclick="del(${i})">Delete</button>
-          </td>
-        </tr>
-        `;
+                return;
+
+
+            }
  
-        grand += items[i].t;
-      }
  
-      document.getElementById("itemList").innerHTML = output;
-      document.getElementById("grandTotal").innerText = grand;
-    }
+            for (let i = 0; i < items.length; i++) {
  
-    function del(i) {
-      for (let x = i; x < items.length - 1; x++) {
-        items[x] = items[x + 1];
-      }
+                let item = items[i];
  
-      items.length = items.length - 1;
+                grandTotal = grandTotal + item.totalPrice;
  
-      document.getElementById("message").innerText = "Item deleted successfully.";
  
-      show();
-    }
+                let row = `
+<tr>
  
-    function edit(i) {
-      let x = items[i];
+                        <td align="center">
+
+
+                            ${i + 10001}
+</td>
  
-      document.getElementById("itemName").value = x.n;
-      document.getElementById("quantity").value = x.q;
-      document.getElementById("itemPrice").value = x.p;
+                        <td>
+
+
+                            ${item.name}
+</td>
  
-      for (let j = i; j < items.length - 1; j++) {
-        items[j] = items[j + 1];
-      }
+                        <td align="center">
+
+
+                            ${item.quantity}
+</td>
  
-      items.length = items.length - 1;
+                        <td align="center">
+
+
+                            ${item.price}
+</td>
  
-      document.getElementById("message").innerText = "Edit the item, then click Add Item to update.";
+                        <td align="center">
+
+
+                            ${item.totalPrice}
+</td>
  
-      show();
-    }
-  </script>
+                        <td align="center">
+ 
+                            <button onclick="updateItem(${i})">
+
+
+                                Update
+</button>
+ 
+                            <button onclick="deleteItem(${i})">
+
+
+                                Delete
+</button>
+ 
+                        </td>
+ 
+                    </tr>
+
+
+                `;
+ 
+                table.innerHTML = table.innerHTML + row;
+
+
+            }
+ 
+ 
+            document.getElementById("grandTotalCell").textContent =
+
+
+                grandTotal;
+ 
+        }
+ 
+ 
+        function updateItem(index) {
+ 
+            let item = items[index];
+ 
+ 
+            document.getElementById("itemName").value =
+
+
+                item.name;
+ 
+            document.getElementById("quantity").value =
+
+
+                item.quantity;
+ 
+            document.getElementById("price").value =
+
+
+                item.price;
+ 
+            document.getElementById("editIndex").value =
+
+
+                index;
+ 
+ 
+            document.getElementById("submitButton").textContent =
+
+
+                "Save Update";
+ 
+            document.getElementById("cancelButton").style.display =
+
+
+                "inline";
+ 
+ 
+            showMessage(
+
+
+                "You are updating record " + (index + 10001) + "."
+
+
+            );
+ 
+        }
+ 
+ 
+        function cancelUpdate() {
+ 
+            clearInputs();
+ 
+            showMessage(
+
+
+                "Update was cancelled."
+
+
+            );
+ 
+        }
+ 
+ 
+        function deleteItem(index) {
+ 
+            /*
+
+
+             * Move the items after the deleted item
+
+
+             * one position to the left.
+
+
+             */
+ 
+            for (let i = index; i < items.length - 1; i++) {
+ 
+                items[i] = items[i + 1];
+ 
+            }
+ 
+            items.length = items.length - 1;
+ 
+ 
+            displayItems();
+ 
+            showMessage(
+
+
+                "Item record was deleted successfully."
+
+
+            );
+ 
+        }
+ 
+ 
+        function clearInputs() {
+ 
+            document.getElementById("itemName").value = "";
+ 
+            document.getElementById("quantity").value = "";
+ 
+            document.getElementById("price").value = "";
+ 
+            document.getElementById("editIndex").value = "";
+ 
+ 
+            document.getElementById("submitButton").textContent =
+
+
+                "Add Item";
+ 
+            document.getElementById("cancelButton").style.display =
+
+
+                "none";
+ 
+        }
+ 
+ 
+        function showMessage(message) {
+ 
+            document.getElementById("message").textContent =
+
+
+                message;
+ 
+        }
+ 
+ 
+        displayItems();
+ 
+    </script>
  
 </body>
 </html>
- 
  
