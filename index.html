@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Item Management System</title>
+</head>
+<body>
+<h1>Item Management System</h1>
+<div>
+<label for="itemName">Item Name: </label>
+<input type="text" id="itemName">
+</div>
+<br>
+<div>
+<label for="quantity">Quantity: </label>
+<input type="number" id="quantity">
+</div>
+<br>
+<div>
+<label for="price">Price: </label>
+<input type="number" id="price">
+</div>
+<br>
+<button onclick="addItem()">Add Item</button>
+<hr>
+<h2>Item Records</h2>
+<table border="1" cellpadding="4" cellspacing="0">
+<thead>
+<tr>
+<th>CTR</th>
+<th>Item Name</th>
+<th>Quantity</th>
+<th>Price</th>
+<th>Total Price</th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="itemTableBody">
+<tr id="noRecordsRow">
+<td colspan="6">No item records available.</td>
+</tr>
+</tbody>
+<tfoot>
+<tr>
+<td colspan="4" align="center"><b>Grand Total</b></td>
+<td align="center"><b id="grandTotalCell">0</b></td>
+<td></td>
+</tr>
+</tfoot>
+</table>
+<script>
+   let items = [];
+   function addItem() {
+     const name = document.getElementById('itemName').value;
+     const quantity = parseFloat(document.getElementById('quantity').value);
+     const price = parseFloat(document.getElementById('price').value);
+     if (!name || isNaN(quantity) || isNaN(price)) {
+       return;
+     }
+     const totalPrice = quantity * price;
+     items.push({
+       name: name,
+       quantity: quantity,
+       price: price,
+       totalPrice: totalPrice
+     });
+     document.getElementById('itemName').value = '';
+     document.getElementById('quantity').value = '';
+     document.getElementById('price').value = '';
+     renderTable();
+   }
+   function deleteItem(index) {
+     items.splice(index, 1);
+     renderTable();
+   }
+   function renderTable() {
+     const tbody = document.getElementById('itemTableBody');
+     const grandTotalCell = document.getElementById('grandTotalCell');
+     tbody.innerHTML = '';
+     if (items.length === 0) {
+       tbody.innerHTML = `
+<tr>
+<td colspan="6">No item records available.</td>
+</tr>`;
+       grandTotalCell.textContent = '0';
+       return;
+     }
+     let grandTotal = 0;
+     items.forEach((item, index) => {
+       grandTotal += item.totalPrice;
+       const tr = document.createElement('tr');
+       tr.innerHTML = `
+<td align="center">${index + 1}</td>
+<td>${item.name}</td>
+<td align="center">${item.quantity}</td>
+<td align="center">${item.price}</td>
+<td align="center">${item.totalPrice}</td>
+<td align="center"><button onclick="deleteItem(${index})">Delete</button></td>
+       `;
+       tbody.appendChild(tr);
+     });
+     grandTotalCell.textContent = grandTotal;
+   }
+</script>
+</body>
+</html>
